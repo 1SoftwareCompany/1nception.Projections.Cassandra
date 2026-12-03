@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Linq;
 using System.Threading.Tasks;
 using Cassandra;
@@ -13,8 +12,6 @@ namespace One.Inception.Projections.Cassandra;
 
 public class CassandraProjectionStoreSchema : IProjectionStoreStorageManager
 {
-    private readonly ConcurrentDictionary<string, bool> initializedLocations;
-
     private readonly ILogger<CassandraProjectionStoreSchema> logger;
     private readonly ICassandraProvider cassandraProvider;
     private readonly ICassandraReplicationStrategy replicationStrategy;
@@ -47,15 +44,13 @@ public class CassandraProjectionStoreSchema : IProjectionStoreStorageManager
 
         _inceptionContextAccessor = inceptionContextAccessor;
         _createTablePreparedStatementNew = new CreateTablePreparedStatementNew(inceptionContextAccessor, cassandraProvider);
-
-        initializedLocations = new ConcurrentDictionary<string, bool>();
     }
 
     public async Task CreateTableAsync(ISession session, string location)
     {
         _inceptionContextAccessor.Context.EnsureTenantIsNotBeingDeleted();
 
-        if (session.Cluster.Metadata.GetTable(cassandraProvider.GetKeyspace(), location) is not null)
+        if (session.Cluster?.Metadata?.GetTable(cassandraProvider.GetKeyspace(), location) is not null)
         {
             if (logger.IsEnabled(LogLevel.Debug))
                 logger.LogDebug("[Projections] Table `{keyspace}.{tableName}` already exists. Skipping creation.", cassandraProvider.GetKeyspace(), location);
@@ -84,28 +79,14 @@ public class CassandraProjectionStoreSchema : IProjectionStoreStorageManager
         ISession session = await GetSessionAsync().ConfigureAwait(false);
 
         await CreateKeyspace(session).ConfigureAwait(false);
-
-        string key = $"{_inceptionContextAccessor.Context.Tenant}_{location}"; // because this class is singleton
-        if (initializedLocations.TryGetValue(key, out bool isInitialized))
-        {
-            if (isInitialized == false)
-            {
-                await CreateTableAsync(session, location).ConfigureAwait(false);
-                initializedLocations.TryUpdate(key, true, false);
-            }
-        }
-        else
-        {
-            await CreateTableAsync(session, location).ConfigureAwait(false);
-            initializedLocations.TryAdd(key, true);
-        }
+        await CreateTableAsync(session, location).ConfigureAwait(false);
     }
 
     public async Task CreateKeyspace(ISession session)
     {
         _inceptionContextAccessor.Context.EnsureTenantIsNotBeingDeleted();
 
-        if (session.Cluster.Metadata.GetKeyspace(cassandraProvider.GetKeyspace()) is not null)
+        if (session.Cluster?.Metadata?.GetKeyspace(cassandraProvider.GetKeyspace()) is not null)
         {
             if (logger.IsEnabled(LogLevel.Debug))
                 logger.LogDebug("[Projections] Keyspace `{keyspace}` already exists. Skipping creation.", cassandraProvider.GetKeyspace());
