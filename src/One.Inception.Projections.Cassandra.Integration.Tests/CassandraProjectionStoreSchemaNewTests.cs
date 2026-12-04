@@ -29,6 +29,7 @@ public class CassandraProjectionStoreSchemaNewTests
         projectionStore = new CassandraProjectionStoreSchema(contextAccessor.Object, cassandra, replicatoinStrategy, NullLogger<CassandraProjectionStoreSchema>.Instance);
     }
 
+
     [Test]
     public async Task CreateProjectionStorageNewAsync()
     {
