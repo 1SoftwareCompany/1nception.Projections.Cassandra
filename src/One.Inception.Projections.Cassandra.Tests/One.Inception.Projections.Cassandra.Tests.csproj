@@ -9,13 +9,13 @@
     <PackageReference Include="1nception" Version="14.0.5" />
     <PackageReference Include="Machine.Specifications.Runner.VisualStudio" Version="2.10.3" />
     <PackageReference Include="Machine.Specifications.Should" Version="1.0.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\One.Inception.Projections.Cassandra\One.Inception.Projections.Cassandra.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+    <PackageReference Update="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <PackageReference Update="NuGetizer" Version="1.5.2" />
     <PackageReference Update="ThisAssembly.Git" Version="2.1.6" />
   </ItemGroup>
